@@ -216,7 +216,17 @@
     if (puzzleTiles.every((v, i) => v === i)) {
       puzzleSolved = true;
       renderPuzzle(); // show all tiles including bottom-right
-      puzzleComplete.classList.remove('hidden');
+
+      // Phase 1: show full image for 1.5s, then shrink grid and reveal congrats
+      setTimeout(() => {
+        puzzleGrid.classList.add('puzzle-shrink');
+        // Phase 2: after shrink transition ends, re-render tiles at new size and show congrats
+        puzzleGrid.addEventListener('transitionend', function onShrink() {
+          puzzleGrid.removeEventListener('transitionend', onShrink);
+          renderPuzzle();
+          puzzleComplete.classList.remove('hidden');
+        });
+      }, 1500);
     }
   }
 
