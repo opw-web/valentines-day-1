@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Valentine's Day</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background floating hearts -->
+  <div id="bg-particles"></div>
+
+  <!-- Music toggle -->
+  <button id="music-toggle">🔊</button>
+
+  <!-- YouTube music iframe inserted dynamically by JS on user click -->
+
+  <!-- ===== SECTION 0: Splash / Entry ===== -->
+  <section id="section-splash" class="page active">
+    <div class="splash-content">
+      <div class="splash-hearts">💕</div>
+      <h1 class="splash-title">A surprise awaits!</h1>
+      <p class="splash-sub">Tap below to reveal something special just for you</p>
+      <button id="btn-enter" class="btn-enter">Open 💌</button>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 1: Valentine Question ===== -->
+  <section id="section-valentine" class="page">
+    <div class="valentine-content">
+      <div id="gif-box">
+        <img id="bubu-gif" alt="Bubu & Dudu">
+      </div>
+      <h1>Will you be my Valentine, Tribilli?</h1>
+      <div class="button-row">
+        <button id="btn-yes">YES! ❤️</button>
+        <button id="btn-no">No</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: Sliding Puzzle ===== -->
+  <section id="section-puzzle" class="page">
+    <h2>Solve Our Puzzle 💕</h2>
+    <p id="move-counter">Moves: 0</p>
+    <div id="puzzle-grid"></div>
+    <div id="puzzle-complete" class="hidden">
+      <h3>You solved it! 🎉</h3>
+      <img src="https://media1.tenor.com/m/1XuHllkjoM4AAAAC/hug-bubu.gif" alt="Celebration">
+      <br>
+      <button class="btn-primary" id="btn-see-gifts">See Your Gifts 🎁</button>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: Gifts ===== -->
+  <section id="section-gifts" class="page">
+    <h2>Your Valentine's Gifts 🎁</h2>
+
+    <!-- Gift selection (3 boxes) -->
+    <div id="gifts-container">
+      <div class="gift-box" data-gift="1">
+        <span class="gift-emoji">🎁</span>
+        <img class="gift-sticker" src="https://media1.tenor.com/m/1XuHllkjoM4AAAAC/hug-bubu.gif" alt="sticker">
+        <div>Gift 1</div>
+      </div>
+      <div class="gift-box" data-gift="2">
+        <span class="gift-emoji">🎁</span>
+        <img class="gift-sticker" src="https://media1.tenor.com/m/P-VyTymrVJgAAAAC/bubu-dudu.gif" alt="sticker">
+        <div>Gift 2</div>
+      </div>
+      <div class="gift-box" data-gift="3">
+        <span class="gift-emoji">🎁</span>
+        <img class="gift-sticker" src="https://media1.tenor.com/m/n13EAU1jklAAAAAC/dudu-shocked.gif" alt="sticker">
+        <div>Gift 3</div>
+      </div>
+    </div>
+
+    <!-- Gift 1 sub-view: Tulip Field -->
+    <div id="gift1-view" class="gift-view hidden">
+      <button class="btn-back" data-back="gifts">← Back to Gifts</button>
+      <div id="tulip-canvas-container"></div>
+    </div>
+
+    <!-- Gift 2 sub-view: Love Letter -->
+    <div id="gift2-view" class="gift-view hidden">
+      <button class="btn-back" data-back="gifts">← Back to Gifts</button>
+      <div id="envelope">
+        <div class="envelope-body"></div>
+        <div class="envelope-flap"></div>
+        <span class="heart-seal">❤️</span>
+        <span class="envelope-text">Click to open</span>
+      </div>
+      <div id="letter-content" class="hidden">
+        <h3>My Fairest Love,</h3>
+        <p>If ever there were a truth writ in the stars, it is this — that my heart was fashioned to find its home in thee.</p>
+        <p>We have known both tempest and calm, both shadow and golden dawn. Aye, our path hath not been without its trials, yet never — not for a single breath — hath my love for thee faltered. Storms may rise and winds may rage, yet my devotion standeth firm as stone against the tide.</p>
+        <p>Know this, my love: I have resolved within my soul that thou art the one whom I shall cherish above all others. And I am not a man who wavers in his choosing. When I set my heart upon a truth, I bind myself to it wholly. And choosing thee — sweet, radiant thee — is the wisest and most blessed decision mine life hath ever known.</p>
+        <p>Thou art the light that guideth me through darkest hours.<br>
+        The warmth that softeneth my weary spirit.<br>
+        The joy that setteth my very soul aflame.</p>
+        <p>I love thee not only in thy brightest hours, when laughter adorneth thy lips, but also in thy quiet moments, in thy doubts, in thy storms. I love thee entire — fiercely, faithfully, without condition.</p>
+        <p>So hear me now: until my final breath doth leave my mortal body, I shall cherish thee. I shall stand beside thee in fortune and in hardship. I shall guard thy heart as sacred treasure. I shall choose thee — again and again — though the world itself should turn.</p>
+        <p>For my heart, once given, is given eternal.</p>
+        <p>And it is thine.</p>
+        <div class="letter-closing">
+          Forever bound to thee,<br>
+          Thy devoted love.
+        </div>
+      </div>
+    </div>
+
+    <!-- Gift 3 sub-view: Inventory Game -->
+    <div id="gift3-view" class="gift-view hidden">
+      <button class="btn-back" data-back="gifts">← Back to Gifts</button>
+      <div id="game-stage"></div>
+      <div id="inventory-bar"></div>
+    </div>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
