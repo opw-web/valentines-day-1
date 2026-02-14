@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Happy Valentine's Day</title>
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
   <!-- Background floating hearts -->
@@ -15,7 +18,10 @@
   <!-- Music toggle -->
   <button id="music-toggle">🔊</button>
 
-  <!-- YouTube music iframe inserted dynamically by JS on user click -->
+  <!-- Background music -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="Alex Warren - Carry You Home (Lyrics).mp3" type="audio/mpeg">
+  </audio>
 
   <!-- ===== SECTION 0: Splash / Entry ===== -->
   <section id="section-splash" class="page active">
@@ -94,14 +100,23 @@
       </div>
       <div id="letter-content" class="hidden">
         <h3>My Fairest Love,</h3>
-        <p>If ever there were a truth writ in the stars, it is this — that my heart was fashioned to find its home in thee.</p>
-        <p>We have known both tempest and calm, both shadow and golden dawn. Aye, our path hath not been without its trials, yet never — not for a single breath — hath my love for thee faltered. Storms may rise and winds may rage, yet my devotion standeth firm as stone against the tide.</p>
-        <p>Know this, my love: I have resolved within my soul that thou art the one whom I shall cherish above all others. And I am not a man who wavers in his choosing. When I set my heart upon a truth, I bind myself to it wholly. And choosing thee — sweet, radiant thee — is the wisest and most blessed decision mine life hath ever known.</p>
+        <p>If ever there were a truth writ in the stars, it is this — that my heart was fashioned to find its home in
+          thee.</p>
+        <p>We have known both tempest and calm, both shadow and golden dawn. Aye, our path hath not been without its
+          trials, yet never — not for a single breath — hath my love for thee faltered. Storms may rise and winds may
+          rage, yet my devotion standeth firm as stone against the tide.</p>
+        <p>Know this, my love: I have resolved within my soul that thou art the one whom I shall cherish above all
+          others. And I am not a man who wavers in his choosing. When I set my heart upon a truth, I bind myself to it
+          wholly. And choosing thee — sweet, radiant thee — is the wisest and most blessed decision mine life hath ever
+          known.</p>
         <p>Thou art the light that guideth me through darkest hours.<br>
-        The warmth that softeneth my weary spirit.<br>
-        The joy that setteth my very soul aflame.</p>
-        <p>I love thee not only in thy brightest hours, when laughter adorneth thy lips, but also in thy quiet moments, in thy doubts, in thy storms. I love thee entire — fiercely, faithfully, without condition.</p>
-        <p>So hear me now: until my final breath doth leave my mortal body, I shall cherish thee. I shall stand beside thee in fortune and in hardship. I shall guard thy heart as sacred treasure. I shall choose thee — again and again — though the world itself should turn.</p>
+          The warmth that softeneth my weary spirit.<br>
+          The joy that setteth my very soul aflame.</p>
+        <p>I love thee not only in thy brightest hours, when laughter adorneth thy lips, but also in thy quiet moments,
+          in thy doubts, in thy storms. I love thee entire — fiercely, faithfully, without condition.</p>
+        <p>So hear me now: until my final breath doth leave my mortal body, I shall cherish thee. I shall stand beside
+          thee in fortune and in hardship. I shall guard thy heart as sacred treasure. I shall choose thee — again and
+          again — though the world itself should turn.</p>
         <p>For my heart, once given, is given eternal.</p>
         <p>And it is thine.</p>
         <div class="letter-closing">
@@ -123,4 +138,5 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="script.js"></script>
 </body>
+
 </html>

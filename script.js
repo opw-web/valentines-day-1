@@ -22,7 +22,7 @@
   // ===== STATE =====
   let noAttempts = 0;
   let musicMuted = false;
-  let ytIframe = null;
+  let bgMusic = null;
   let puzzleTiles = [];
   let moveCount = 0;
   let puzzleSolved = false;
@@ -70,30 +70,22 @@
     document.getElementById(id).classList.add('active');
   }
 
-  // ===== MUSIC (plain YouTube iframe, created on user click) =====
-  function startMusic() {
-    if (ytIframe) return; // already started
-    ytIframe = document.createElement('iframe');
-    ytIframe.id = 'yt-music';
-    const origin = location.protocol === 'file:' ? '' : '&origin=' + encodeURIComponent(location.origin);
-    ytIframe.src = 'https://www.youtube.com/embed/wPV8eGbbcIA?autoplay=1&loop=1&playlist=wPV8eGbbcIA&controls=0&showinfo=0&enablejsapi=1' + origin;
-    ytIframe.allow = 'autoplay';
-    ytIframe.style.cssText = 'position:fixed;width:1px;height:1px;border:0;opacity:0;pointer-events:none;';
-    document.body.appendChild(ytIframe);
-  }
+  // ===== MUSIC (HTML5 Audio) =====
+  bgMusic = document.getElementById('bg-music');
 
-  function sendYTCommand(func) {
-    if (!ytIframe) return;
-    try {
-      ytIframe.contentWindow.postMessage(JSON.stringify({
-        event: 'command', func: func, args: []
-      }), '*');
-    } catch (e) { /* ignore */ }
+  function startMusic() {
+    if (!bgMusic) return;
+    // Attempt to play - this works reliably on mobile when triggered by user gesture
+    bgMusic.play().catch(err => {
+      console.log('Audio playback failed:', err);
+    });
   }
 
   musicToggle.addEventListener('click', () => {
     musicMuted = !musicMuted;
-    sendYTCommand(musicMuted ? 'mute' : 'unMute');
+    if (bgMusic) {
+      bgMusic.muted = musicMuted;
+    }
     musicToggle.textContent = musicMuted ? '🔇' : '🔊';
   });
 
