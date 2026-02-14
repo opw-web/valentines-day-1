@@ -172,8 +172,6 @@
 
   function renderPuzzle() {
     puzzleGrid.innerHTML = '';
-    const gridSize = puzzleGrid.offsetWidth || 450;
-    const tileSize = (gridSize - 6) / 3; // account for 3px gaps
 
     puzzleTiles.forEach((val, pos) => {
       const tile = document.createElement('div');
@@ -185,8 +183,8 @@
         const col = val % 3;
         const row = Math.floor(val / 3);
         tile.style.backgroundImage = `url("${PUZZLE_IMAGE}")`;
-        tile.style.backgroundSize = `${gridSize}px ${gridSize}px`;
-        tile.style.backgroundPosition = `-${col * tileSize}px -${row * tileSize}px`;
+        tile.style.backgroundSize = '300% 300%';
+        tile.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
       }
 
       tile.addEventListener('click', () => handleTileClick(pos));
@@ -223,7 +221,6 @@
         // Phase 2: after shrink transition ends, re-render tiles at new size and show congrats
         puzzleGrid.addEventListener('transitionend', function onShrink() {
           puzzleGrid.removeEventListener('transitionend', onShrink);
-          renderPuzzle();
           puzzleComplete.classList.remove('hidden');
         });
       }, 1500);
