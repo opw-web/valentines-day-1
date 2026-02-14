@@ -75,7 +75,8 @@
     if (ytIframe) return; // already started
     ytIframe = document.createElement('iframe');
     ytIframe.id = 'yt-music';
-    ytIframe.src = 'https://www.youtube.com/embed/wPV8eGbbcIA?autoplay=1&loop=1&playlist=wPV8eGbbcIA&controls=0&showinfo=0&enablejsapi=1';
+    const origin = location.protocol === 'file:' ? '' : '&origin=' + encodeURIComponent(location.origin);
+    ytIframe.src = 'https://www.youtube.com/embed/wPV8eGbbcIA?autoplay=1&loop=1&playlist=wPV8eGbbcIA&controls=0&showinfo=0&enablejsapi=1' + origin;
     ytIframe.allow = 'autoplay';
     ytIframe.style.cssText = 'position:fixed;width:1px;height:1px;border:0;opacity:0;pointer-events:none;';
     document.body.appendChild(ytIframe);
@@ -334,31 +335,43 @@
     grassMesh.instanceColor.needsUpdate = true;
     scene.add(grassMesh);
 
-    // --- TULIP BUILDER ---
-    function createTulipCupGeometry() {
-      // Lathe a tulip petal profile: narrow base, bulge out, narrow at top
-      const pts = [];
-      pts.push(new THREE.Vector2(0, 0));
-      pts.push(new THREE.Vector2(0.06, 0.02));
-      pts.push(new THREE.Vector2(0.12, 0.08));
-      pts.push(new THREE.Vector2(0.15, 0.16));
-      pts.push(new THREE.Vector2(0.14, 0.24));
-      pts.push(new THREE.Vector2(0.11, 0.30));
-      pts.push(new THREE.Vector2(0.07, 0.34));
-      pts.push(new THREE.Vector2(0.04, 0.36));
-      pts.push(new THREE.Vector2(0.0, 0.37));
-      return new THREE.LatheGeometry(pts, 8);
+    // --- TULIP BUILDER (realistic individual petals) ---
+    const tulipColors = [0xe8192c, 0xff69b4, 0xffd700, 0xff4500, 0xffffff, 0xff1493, 0xcc0066, 0xff8c00];
+
+    // Create a single petal shape (reused for all tulips)
+    function createPetalGeometry() {
+      const shape = new THREE.Shape();
+      // Teardrop/oval petal shape
+      shape.moveTo(0, 0);
+      shape.bezierCurveTo(0.06, 0.05, 0.1, 0.15, 0.09, 0.25);
+      shape.bezierCurveTo(0.08, 0.32, 0.04, 0.38, 0, 0.4);
+      shape.bezierCurveTo(-0.04, 0.38, -0.08, 0.32, -0.09, 0.25);
+      shape.bezierCurveTo(-0.1, 0.15, -0.06, 0.05, 0, 0);
+
+      const geo = new THREE.ShapeGeometry(shape, 8);
+      // Curve the petal: displace Z based on Y position to create cupping
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        const x = pos.getX(i);
+        // Cup inward at base, flare outward at top
+        const t = y / 0.4; // normalize 0-1
+        const curve = t * t * 0.06 - Math.abs(x) * t * 0.3;
+        pos.setZ(i, curve);
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+      return geo;
     }
 
-    const tulipCupGeo = createTulipCupGeometry();
-    const tulipColors = [0xe8192c, 0xff69b4, 0xffd700, 0xff4500, 0xffffff, 0xff1493, 0xcc0066, 0xff8c00];
+    const petalGeo = createPetalGeometry();
 
     function createTulip(x, z) {
       const group = new THREE.Group();
       const h = 0.9 + Math.random() * 0.7;
-      const color = tulipColors[Math.floor(Math.random() * tulipColors.length)];
+      const baseColor = new THREE.Color(tulipColors[Math.floor(Math.random() * tulipColors.length)]);
 
-      // Stem — slightly curved via slight tilt
+      // Stem
       const stemGeo = new THREE.CylinderGeometry(0.025, 0.035, h, 5);
       const stemMat = new THREE.MeshLambertMaterial({ color: 0x2d7a1e });
       const stem = new THREE.Mesh(stemGeo, stemMat);
@@ -366,25 +379,51 @@
       stem.rotation.z = (Math.random() - 0.5) * 0.08;
       group.add(stem);
 
-      // Flower cup
-      const flowerMat = new THREE.MeshPhongMaterial({
-        color: color,
-        shininess: 30,
-        specular: 0x442222
-      });
-      const cup = new THREE.Mesh(tulipCupGeo, flowerMat);
-      cup.position.set(0, h - 0.02, 0);
-      cup.scale.set(1, 1, 1);
+      // Flower head: 6 petals arranged radially
+      const flowerGroup = new THREE.Group();
+      const petalCount = 6;
+      for (let p = 0; p < petalCount; p++) {
+        const angle = (p / petalCount) * Math.PI * 2;
+        // Alternate inner (3) and outer (3) petals
+        const isOuter = p % 2 === 0;
+        const petalColor = baseColor.clone();
+        if (!isOuter) {
+          // Inner petals slightly lighter
+          petalColor.lerp(new THREE.Color(0xffffff), 0.15);
+        }
+        const mat = new THREE.MeshPhongMaterial({
+          color: petalColor,
+          shininess: 50,
+          specular: 0x553333,
+          side: THREE.DoubleSide,
+        });
+        const petal = new THREE.Mesh(petalGeo, mat);
+        // Position petal at the rim, pointing outward
+        petal.position.set(
+          Math.sin(angle) * 0.02,
+          0,
+          Math.cos(angle) * 0.02
+        );
+        // Rotate to face outward and tilt
+        petal.rotation.y = angle;
+        const tiltOut = isOuter ? 0.25 + Math.random() * 0.15 : 0.1 + Math.random() * 0.1;
+        petal.rotation.x = -tiltOut;
+        const sc = isOuter ? 1.05 + Math.random() * 0.1 : 0.9 + Math.random() * 0.1;
+        petal.scale.set(sc, sc, sc);
+        flowerGroup.add(petal);
+      }
+
       // Slight random tilt for natural look
-      cup.rotation.x = (Math.random() - 0.5) * 0.15;
-      cup.rotation.z = (Math.random() - 0.5) * 0.15;
-      group.add(cup);
+      flowerGroup.rotation.x = (Math.random() - 0.5) * 0.15;
+      flowerGroup.rotation.z = (Math.random() - 0.5) * 0.15;
+      flowerGroup.position.set(0, h, 0);
+      group.add(flowerGroup);
 
       // Inner pistil/stamen
-      const pistilGeo = new THREE.CylinderGeometry(0.015, 0.01, 0.12, 4);
+      const pistilGeo = new THREE.CylinderGeometry(0.015, 0.01, 0.1, 4);
       const pistilMat = new THREE.MeshLambertMaterial({ color: 0xdaa520 });
       const pistil = new THREE.Mesh(pistilGeo, pistilMat);
-      pistil.position.set(0, h + 0.18, 0);
+      pistil.position.set(0, h + 0.05, 0);
       group.add(pistil);
 
       // Leaves (1-2 per tulip)
@@ -415,13 +454,12 @@
       }
 
       group.position.set(x, 0, z);
-      // Slight random Y rotation for variety
       group.rotation.y = Math.random() * Math.PI * 2;
       return group;
     }
 
-    // Place 400 tulips
-    for (let i = 0; i < 400; i++) {
+    // Place 350 tulips
+    for (let i = 0; i < 350; i++) {
       const x = (Math.random() - 0.5) * 160;
       const z = (Math.random() - 0.5) * 160;
       scene.add(createTulip(x, z));

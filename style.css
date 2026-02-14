@@ -284,6 +284,7 @@ html, body {
 #puzzle-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
   gap: 3px;
   width: min(80vw, 450px);
   height: min(80vw, 450px);
@@ -570,14 +571,6 @@ html, body {
   max-height: 80vh;
 }
 
-#letter-content::before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(201, 169, 110, 0.3);
-  border-radius: 4px;
-  pointer-events: none;
-}
 
 #letter-content h3 {
   font-family: 'Great Vibes', cursive;
